@@ -71,6 +71,9 @@ h1{margin:0;color:var(--ink2);font-size:clamp(1.16rem,5.5vw,1.6rem);font-weight:
 .goal{position:relative;display:flex;align-items:center;gap:4px;flex:1 1 0;min-width:0;padding:3px 5px;border-radius:14px;border:1.5px solid transparent;background:#fff;transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
 .goal--useful{background:#e9f6ff;border-color:#b8e0fa;color:#2a76a6}
 .goal--fun{background:#fff2e4;border-color:#ffd3b2;color:#bd5d3d}
+.goal--mystery{background:linear-gradient(135deg,#f6f2ff,#eef4ff);border-color:#d9d0fb;color:#6f5cae}
+.goal--mystery .goal-txt b{font-size:clamp(.56rem,2.5vw,.68rem)}
+.goal--mystery .goal-txt small{opacity:.72}
 .goal .art{width:26px;height:26px;flex:0 0 auto}
 .goal-txt{display:flex;flex-direction:column;min-width:0;line-height:1.14;text-align:left}
 .goal-txt b{font-size:clamp(.6rem,2.65vw,.72rem);font-weight:900;white-space:nowrap;letter-spacing:-.02em}
@@ -226,10 +229,11 @@ h1{margin:0;color:var(--ink2);font-size:clamp(1.16rem,5.5vw,1.6rem);font-weight:
   .coin-box strong{font-size:1.3rem}
   .coin-box .coin-label{font-size:.72rem}
   .goals{gap:7px}
-  .goal{padding:6px 8px;border-radius:18px;gap:7px}
-  .goal .art{width:36px;height:36px}
-  .goal-txt b{font-size:.96rem}
-  .goal-txt small{font-size:.76rem}
+  .goal{padding:6px 6px;border-radius:18px;gap:5px}
+  .goal .art{width:34px;height:34px}
+  .goal-txt b{font-size:.8rem}
+  .goal--mystery .goal-txt b{font-size:.78rem}
+  .goal-txt small{font-size:.68rem}
   .goal-check{width:20px;height:20px;top:-5px;right:-5px}
   .goal-check svg{width:13px;height:13px}
   .char-row{align-self:center;justify-content:center;gap:4px;min-height:0}
@@ -300,14 +304,14 @@ h1{margin:0;color:var(--ink2);font-size:clamp(1.16rem,5.5vw,1.6rem);font-weight:
       <strong id="coinCount">5</strong>
     </div>
     <div class="goals">
-      <div class="goal goal--useful" id="goalUseful" data-got="false">
-        <span class="art" data-art="useful" aria-hidden="true"></span>
-        <span class="goal-txt"><b>쓸모있는 선물</b><small>10,000원 이하</small></span>
+      <div class="goal goal--mystery" id="goalGiftA" data-got="false" data-slot="1">
+        <span class="art" data-art="mystery" aria-hidden="true"></span>
+        <span class="goal-txt"><b>비밀 선물 1 (?)</b><small>뽑으면 공개!</small></span>
         <span class="goal-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>
-      <div class="goal goal--fun" id="goalFun" data-got="false">
-        <span class="art" data-art="fun" aria-hidden="true"></span>
-        <span class="goal-txt"><b>쓸모없는 선물</b><small>5,000원 이하</small></span>
+      <div class="goal goal--mystery" id="goalGiftB" data-got="false" data-slot="2">
+        <span class="art" data-art="mystery" aria-hidden="true"></span>
+        <span class="goal-txt"><b>비밀 선물 2 (?)</b><small>뽑으면 공개!</small></span>
         <span class="goal-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>
     </div>
@@ -403,7 +407,7 @@ h1{margin:0;color:var(--ink2);font-size:clamp(1.16rem,5.5vw,1.6rem);font-weight:
 <div id="modal" class="overlay" hidden>
   <div class="confetti" id="winConfetti" aria-hidden="true"></div>
   <div class="card win-card" id="winCard" data-kind="useful" role="dialog" aria-modal="true" aria-labelledby="winTitle" aria-describedby="winDesc">
-    <p class="card-eyebrow">🎉 GIFT GET!</p>
+    <p class="card-eyebrow" id="winEyebrow">🎉 짜잔! GIFT GET!</p>
     <div class="win-art" id="winArt"></div>
     <h2 id="winTitle">쓸모있는 선물 획득!</h2>
     <p class="win-desc" id="winDesc"></p>
@@ -437,6 +441,20 @@ h1{margin:0;color:var(--ink2);font-size:clamp(1.16rem,5.5vw,1.6rem);font-weight:
    ART — 모든 그림은 외부 이미지 없이 인라인 SVG
    ============================================================ */
 var ART = {
+  /* 두 선물이 공유하는 미스터리 상자 — 뽑기 전에는 어느 쪽인지 알 수 없음 */
+  mystery: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    + '<ellipse cx="32" cy="60" rx="17" ry="2.8" fill="#6b5a4a" opacity=".12"/>'
+    + '<rect x="13" y="28" width="38" height="31" rx="8" fill="#c9b8ff" stroke="#7d67c9" stroke-width="2.6"/>'
+    + '<rect x="9" y="20" width="46" height="13" rx="6" fill="#e2d9ff" stroke="#7d67c9" stroke-width="2.6"/>'
+    + '<rect x="28" y="20" width="8" height="39" fill="#ffdc74" stroke="#d99b3a" stroke-width="1.8"/>'
+    + '<path d="M32 20 C25 19.5 20 14.5 23.5 10.5 C27.5 6.5 31 13.5 32 20 Z" fill="#ffdc74" stroke="#d99b3a" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<path d="M32 20 C39 19.5 44 14.5 40.5 10.5 C36.5 6.5 33 13.5 32 20 Z" fill="#ffdc74" stroke="#d99b3a" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<circle cx="32" cy="19.5" r="3.6" fill="#ffe9a8" stroke="#d99b3a" stroke-width="1.8"/>'
+    + '<circle cx="32" cy="43" r="10.4" fill="#fffaf1" stroke="#7d67c9" stroke-width="2.2"/>'
+    + '<text x="32" y="49.6" text-anchor="middle" font-family="Trebuchet MS, Arial, sans-serif" font-weight="900" font-size="19" fill="#7d67c9">?</text>'
+    + '<path d="M17.5 33 l1.1 2.8 2.8 1.1 -2.8 1.1 -1.1 2.8 -1.1 -2.8 -2.8 -1.1 2.8 -1.1z" fill="#fff" opacity=".78"/>'
+    + '<circle cx="47" cy="51" r="1.7" fill="#fff" opacity=".7"/>'
+    + '</svg>',
   useful: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
     + '<rect x="13" y="29" width="38" height="30" rx="8" fill="#6cc3fa" stroke="#2f86c8" stroke-width="2.6"/>'
     + '<rect x="9" y="21" width="46" height="13" rx="6" fill="#a5dcff" stroke="#2f86c8" stroke-width="2.6"/>'
@@ -556,10 +574,11 @@ var ITEM_DEFS = [
     slipLine:'딸랑~ 방울이었어! 🔔' },
   { id:'cookie',  art:'cookie',  name:'진저쿠키',    kind:'decoy', row:'front', x:88,  restY:FRONT_REST, size:60, delay:-1.7,
     slipLine:'냠냠 진저쿠키… 이건 안 돼! 🍪' },
-  { id:'useful',  art:'useful',  name:'쓸모있는 선물', kind:'gift', row:'front', x:136, restY:FRONT_REST, size:64, delay:-0.2 },
+  /* 선물 2개는 외형이 똑같은 미스터리 상자. 매 판 시작 시 50/50 랜덤으로 정체가 배정된다 */
+  { id:'giftA',   art:'mystery', name:'비밀 선물 1', kind:'gift', slot:1, row:'front', x:136, restY:FRONT_REST, size:64, delay:-0.2 },
   { id:'rudolph', art:'rudolph', name:'루돌프 코',   kind:'decoy', row:'front', x:184, restY:FRONT_REST, size:60, delay:-2.4,
     slipLine:'앗, 루돌프 코만 쏙! 🦌' },
-  { id:'fun',     art:'fun',     name:'쓸모없는 선물', kind:'gift', row:'front', x:232, restY:FRONT_REST, size:64, delay:-1.0 }
+  { id:'giftB',   art:'mystery', name:'비밀 선물 2', kind:'gift', slot:2, row:'front', x:232, restY:FRONT_REST, size:64, delay:-1.0 }
 ];
 
 /* ============================================================
@@ -570,11 +589,11 @@ var app = $('app'), stage = $('stage'), machineWrap = $('machineWrap'), itemsLay
 var anna = $('anna'), duck = $('duck');
 var bubble = $('bubble'), bubbleText = $('bubbleText'), bubbleWho = $('bubbleWho');
 var coinBox = $('coinBox'), coinCount = $('coinCount');
-var goalUseful = $('goalUseful'), goalFun = $('goalFun');
+var goalGiftA = $('goalGiftA'), goalGiftB = $('goalGiftB');
 var leftBtn = $('leftBtn'), rightBtn = $('rightBtn'), grabBtn = $('grabBtn');
 var muteBtn = $('muteBtn'), resetBtn = $('resetBtn');
 var modal = $('modal'), winCard = $('winCard'), winArt = $('winArt'), winTitle = $('winTitle'),
-    winDesc = $('winDesc'), winTags = $('winTags'), winBtn = $('winBtn'), winConfetti = $('winConfetti');
+    winEyebrow = $('winEyebrow'), winDesc = $('winDesc'), winTags = $('winTags'), winBtn = $('winBtn'), winConfetti = $('winConfetti');
 var ending = $('ending'), endingChars = $('endingChars'), endingStats = $('endingStats'),
     againBtn = $('againBtn'), endConfetti = $('endConfetti');
 var clawG = $('clawG'), cable = $('cable'), clawHead = $('clawHead'), armL = $('armL'), armR = $('armR');
@@ -662,6 +681,7 @@ var S = {
   state: 'idle',            // idle | descend | grab | ascend | carry | release | modal | ending
   coins: 5, attempts: 0,
   wins: { useful:false, fun:false },
+  giftKind: { giftA:'useful', giftB:'fun' }, // 매 판 시작 시 50/50 랜덤 배정 (rollGiftSecrets)
   railX: 150, vx: 0, theta: 0, thetaV: 0,
   headY: REST_HEAD, headGoal: REST_HEAD, open: 1, openGoal: 1,
   frozenRail: 150, frozenTheta: 0,
@@ -710,6 +730,7 @@ function buildItems(){
     itemsLayer.appendChild(el);
     var it = {
       id: def.id, art: def.art, name: def.name, kind: def.kind, row: def.row,
+      slot: def.slot || 0, giftKind: def.kind === 'gift' ? S.giftKind[def.id] : null,
       size: def.size, slipLine: def.slipLine || '',
       homeX: def.x, x: def.x, restY: def.restY, y: def.restY,
       vx: 0, vy: 0, state: 'idle', el: el, bob: bob
@@ -767,13 +788,44 @@ function updateHud(){
   app.dataset.state = S.state;
   coinCount.textContent = String(S.coins);
   coinBox.classList.toggle('is-zero', S.coins <= 0);
-  var gu = goalUseful.getAttribute('data-got') === 'true';
-  var gf = goalFun.getAttribute('data-got') === 'true';
-  goalUseful.setAttribute('data-got', String(!!S.wins.useful));
-  goalFun.setAttribute('data-got', String(!!S.wins.fun));
-  if (S.wins.useful && !gu) pulseGoal(goalUseful);
-  if (S.wins.fun && !gf) pulseGoal(goalFun);
+  renderGoalChips();
   updateControls();
+}
+/* 상단 HUD 목표 칩: 뽑기 전에는 비밀 선물(?)로 숨기고, 뽑힌 순간 정체를 공개한다 */
+function renderGoalChips(){
+  [ { el: goalGiftA, id:'giftA', slot:1 }, { el: goalGiftB, id:'giftB', slot:2 } ].forEach(function(g){
+    var kind = S.giftKind[g.id];
+    var got = !!S.wins[kind];
+    var wasGot = g.el.getAttribute('data-got') === 'true';
+    var nameEl = g.el.querySelector('.goal-txt b'), subEl = g.el.querySelector('.goal-txt small'),
+        artEl = g.el.querySelector('.art');
+    if (got){
+      g.el.classList.remove('goal--mystery');
+      g.el.classList.add(kind === 'useful' ? 'goal--useful' : 'goal--fun');
+      g.el.setAttribute('data-kind', kind);
+      nameEl.textContent = kind === 'useful' ? '쓸모있는 선물' : '쓸모없는 선물';
+      subEl.textContent = kind === 'useful' ? '10,000원 이하 ✓' : '5,000원 이하 ✓';
+      artEl.innerHTML = ART[kind];
+      g.el.setAttribute('data-got', 'true');
+      if (!wasGot) pulseGoal(g.el);
+    } else {
+      g.el.classList.remove('goal--useful', 'goal--fun');
+      g.el.classList.add('goal--mystery');
+      g.el.removeAttribute('data-kind');
+      nameEl.textContent = '비밀 선물 ' + g.slot + ' (?)';
+      subEl.textContent = '뽑으면 공개!';
+      artEl.innerHTML = ART.mystery;
+      g.el.setAttribute('data-got', 'false');
+    }
+  });
+}
+/* 매 판 시작(초기 부팅 · 리셋 · 다시 하기)마다 두 선물의 정체를 50/50으로 섞는다 */
+function rollGiftSecrets(){
+  var aIsUseful = Math.random() < 0.5;
+  S.giftKind = { giftA: aIsUseful ? 'useful' : 'fun', giftB: aIsUseful ? 'fun' : 'useful' };
+  items.forEach(function(it){
+    if (it.kind === 'gift') it.giftKind = S.giftKind[it.id];
+  });
 }
 function pulseGoal(el){
   el.classList.remove('just-got');
@@ -784,12 +836,12 @@ function pulseGoal(el){
 /* ============================================================
    BUBBLE LINES
    ============================================================ */
-var INTRO_LINE = '안나야, 집게로 선물 2개를 모두 뽑아줘! 🎄';
+var INTRO_LINE = '안나야, 비밀 선물 2개를 모두 뽑아줘! 뭐가 들었을까? 🎄';
 var WIN_TEXT = {
-  useful: { title:'쓸모있는 선물 획득!', desc:'10,000원 이하, 진짜 쓸모 있는 선물이야! 안나가 콕 집어줬어 💙',
-            tags:['10,000원 이하', '하늘색 리본 상자'], bubble:'쓸모있는 선물 획득! 💙' },
-  fun:   { title:'쓸모없는 선물 획득!', desc:'5,000원 이하, 쓸모없지만 귀여운 선물이야! 덕수가 꽉 쥐었어 🧡',
-            tags:['5,000원 이하', '물음표 캡슐'], bubble:'쓸모없는 선물 획득! 🧡' }
+  useful: { title:'쓸모있는 선물 획득!', desc:'짜잔! 10,000원 이하, 알고 보니 진짜 쓸모 있는 선물이었어! 안나가 콕 집어줬어 💙',
+            tags:['10,000원 이하', '쓸모 만점 💙'], bubble:'짜잔! 쓸모있는 선물 획득! 💙' },
+  fun:   { title:'쓸모없는 선물 획득!', desc:'짜잔! 5,000원 이하, 알고 보니 쓸모없지만 귀여운 선물이었어! 덕수가 꽉 쥐었어 🧡',
+            tags:['5,000원 이하', '귀여움 만점 🧡'], bubble:'짜잔! 쓸모없는 선물 획득! 🧡' }
 };
 
 /* ============================================================
@@ -924,7 +976,7 @@ function refillCoins(){
 function finishWin(it){
   it.state = 'gone';
   it.el.hidden = true;
-  var kind = it.id;
+  var kind = it.giftKind;
   S.wins[kind] = true;
   S.state = 'modal';
   updateHud();
@@ -933,7 +985,7 @@ function finishWin(it){
   setMood('happy', 'excited', 0);
   if (kind === 'useful') say(WIN_TEXT.useful.bubble, 'anna');
   else say(WIN_TEXT.fun.bubble, 'duck');
-  showWinModal(kind);
+  showWinModal(kind, it.slot);
   Snd.win();
 }
 
@@ -950,10 +1002,11 @@ function spawnConfetti(container, count){
   }
 }
 
-function showWinModal(kind){
+function showWinModal(kind, slot){
   var info = WIN_TEXT[kind];
   winCard.setAttribute('data-kind', kind);
   winArt.innerHTML = '<span class="art">' + ART[kind] + '</span>';
+  winEyebrow.textContent = '🎉 짜잔! 비밀 선물 ' + (slot || 1) + ' 정체 공개!';
   winTitle.textContent = info.title;
   winDesc.textContent = info.desc;
   winTags.innerHTML = info.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('');
@@ -1021,8 +1074,7 @@ function fullReset(){
   S.wins = { useful:false, fun:false };
   S.coins = 5; S.attempts = 0; S.refillMode = false;
   S.timer = 0; S.tickT = 0;
-  goalUseful.setAttribute('data-got', 'false');
-  goalFun.setAttribute('data-got', 'false');
+  rollGiftSecrets();          // 매 판 다시 50/50 랜덤 + HUD 칩 다시 숨김
   resetClaw();
   S.state = 'idle';
   updateHud();
@@ -1141,7 +1193,7 @@ function update(dt){
         S.state = 'carry';
         S.vx = 0;
         setMood('worried', 'worried', 4.0);
-        say('출구로 가는 중… 떨어지지 마!', 'anna');
+        say('출구로 가는 중… 두근두근, 뭐가 나올까?!', 'anna');
         app.dataset.state = S.state;
       } else {
         S.state = 'idle';
@@ -1203,7 +1255,7 @@ function update(dt){
       if (ci) { ci.state = 'gone'; ci.el.hidden = true; ci.el.style.opacity = ''; }
       S.chuteItem = null;
       /*
-       * NOTE: finishWin sets S.wins[kind] = true using item.id ('useful' | 'fun')
+       * NOTE: finishWinFromChute reads it.giftKind ('useful' | 'fun'), resolved per round in rollGiftSecrets()
        */
       finishWinFromChute(ci);
     }
@@ -1223,7 +1275,7 @@ function update(dt){
 
 function finishWinFromChute(it){
   if (!it) { S.state = 'idle'; updateControls(); return; }
-  var kind = it.id;
+  var kind = it.giftKind;
   it.el.hidden = true;
   S.wins[kind] = true;
   S.state = 'modal';
@@ -1232,7 +1284,7 @@ function finishWinFromChute(it){
   updateControls();
   setMood('happy', 'excited', 0);
   say(kind === 'useful' ? WIN_TEXT.useful.bubble : WIN_TEXT.fun.bubble, kind === 'useful' ? 'anna' : 'duck');
-  showWinModal(kind);
+  showWinModal(kind, it.slot);
   Snd.win();
 }
 
@@ -1409,6 +1461,7 @@ if (window.visualViewport){ window.visualViewport.addEventListener('resize', onR
    ============================================================ */
 initArt();
 buildItems();
+rollGiftSecrets();
 updateHud();
 resetClaw();
 app.dataset.state = 'idle';
@@ -1425,6 +1478,7 @@ window.XmasClaw = {
     return {
       state: S.state, coins: S.coins, attempts: S.attempts,
       wins: { useful: S.wins.useful, fun: S.wins.fun },
+      secrets: { giftA: S.giftKind.giftA, giftB: S.giftKind.giftB },
       railX: S.railX, theta: S.theta, tipX: currentTip(),
       headY: S.headY, headGoal: S.headGoal, open: S.open,
       holding: S.holding ? S.holding.id : null,
@@ -1432,7 +1486,7 @@ window.XmasClaw = {
       moodA: anna.getAttribute('data-mood'), moodD: duck.getAttribute('data-mood'),
       bubble: bubbleText.textContent,
       modalOpen: !modal.hidden, endingOpen: !ending.hidden,
-      items: items.map(function(it){ return { id: it.id, state: it.state, x: +it.x.toFixed(2), y: +it.y.toFixed(2), restY: it.restY }; })
+      items: items.map(function(it){ return { id: it.id, kind: it.kind, giftKind: it.giftKind, slot: it.slot, state: it.state, x: +it.x.toFixed(2), y: +it.y.toFixed(2), restY: it.restY }; })
     };
   }
 };
